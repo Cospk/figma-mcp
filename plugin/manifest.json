@@ -1,0 +1,35 @@
+{
+  "name": "figma-mcp Bridge",
+  "id": "figma-mcp-local-bridge",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": [
+      "ws://localhost:19450",
+      "ws://localhost:19451",
+      "ws://localhost:19452",
+      "ws://localhost:19453",
+      "ws://localhost:19454",
+      "ws://localhost:19455",
+      "ws://localhost:19456",
+      "ws://localhost:19457",
+      "ws://localhost:19458",
+      "ws://localhost:19459",
+      "http://localhost:19450",
+      "http://localhost:19451",
+      "http://localhost:19452",
+      "http://localhost:19453",
+      "http://localhost:19454",
+      "http://localhost:19455",
+      "http://localhost:19456",
+      "http://localhost:19457",
+      "http://localhost:19458",
+      "http://localhost:19459"
+    ],
+    "reasoning": "Connects strictly to the local figma-mcp hub on loopback ports 19450-19459."
+  }
+}

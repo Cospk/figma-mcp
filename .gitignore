@@ -1,0 +1,5 @@
+bin/
+plugin/dist/
+plugin/node_modules/
+.DS_Store
+*.log

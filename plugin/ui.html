@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 12px; font-size: 12px; color: #e5e7eb; background: #1e1e1e; }
+    .row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; flex-shrink: 0; }
+    .dot.ok { background: #10b981; }
+    .dot.err { background: #ef4444; }
+    .meta { color: #9ca3af; font-size: 11px; line-height: 1.4; word-break: break-all; }
+    button { margin-top: 8px; padding: 5px 12px; background: #374151; color: #f9fafb; border: none; border-radius: 4px; cursor: pointer; font-size: 11px; }
+    button:hover { background: #4b5563; }
+    button:active { background: #6b7280; }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <span id="dot" class="dot"></span>
+    <strong id="status">Scanning local Hub...</strong>
+  </div>
+  <div id="meta" class="meta">Ports 19450–19459</div>
+  <button id="reconnect" type="button">Reconnect</button>
+
+  <script>
+    const PORT_START = 19450;
+    const PORT_END = 19459;
+    const BACKOFF_MS = [500, 1000, 2000, 5000];
+
+    let ws = null;
+    let helloPayload = null;
+    let attempt = 0;
+    let portIndex = 0;
+    let retryTimer = null;
+    let clickCount = 0;
+
+    const dotEl = document.getElementById("dot");
+    const statusEl = document.getElementById("status");
+    const metaEl = document.getElementById("meta");
+    const btnEl = document.getElementById("reconnect");
+
+    function log(...args) {
+      try { console.log("[figma-mcp]", ...args); } catch (_) {}
+    }
+
+    function setState(kind, text, meta) {
+      dotEl.className = "dot " + kind;
+      statusEl.textContent = text;
+      if (meta !== undefined) metaEl.textContent = meta;
+    }
+
+    function scheduleReconnect(reason) {
+      if (retryTimer) clearTimeout(retryTimer);
+      const delay = BACKOFF_MS[Math.min(attempt, BACKOFF_MS.length - 1)];
+      attempt++;
+      portIndex = (portIndex + 1) % (PORT_END - PORT_START + 1);
+      log("retry in", delay, "ms; next port:", PORT_START + portIndex, "reason:", reason);
+      retryTimer = setTimeout(connect, delay);
+    }
+
+    function connect() {
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+      if (ws) {
+        const old = ws;
+        ws = null;
+        old.onopen = null;
+        old.onmessage = null;
+        old.onerror = null;
+        old.onclose = null;
+        try { old.close(); } catch (_) {}
+      }
+
+      const port = PORT_START + portIndex;
+      const url = "ws://localhost:" + port + "/ws";
+      setState("", "Connecting (:" + port + ")...", url + (clickCount ? " [#" + clickCount + "]" : ""));
+      log("connecting to", url);
+
+      let currentWs;
+      try {
+        currentWs = new WebSocket(url);
+      } catch (e) {
+        log("WebSocket constructor error:", e);
+        setState("err", "WebSocket error", String(e));
+        scheduleReconnect(String(e));
+        return;
+      }
+      ws = currentWs;
+
+      currentWs.onopen = () => {
+        if (ws !== currentWs) return;
+        attempt = 0;
+        log("connected to", url);
+        setState("ok", "Connected (:" + port + ")", helloPayload ? helloPayload.file_name : "Ready");
+        if (helloPayload) {
+          currentWs.send(JSON.stringify(helloPayload));
+        }
+      };
+
+      currentWs.onmessage = (event) => {
+        if (ws !== currentWs) return;
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg.error && msg.error.code === "PROTOCOL_MISMATCH") {
+            setState("err", "Protocol mismatch", msg.error.message);
+            return;
+          }
+          parent.postMessage({ pluginMessage: { type: "rpc-request", payload: msg } }, "*");
+        } catch (e) {
+          log("invalid message", e);
+        }
+      };
+
+      currentWs.onerror = (e) => {
+        if (ws !== currentWs) return;
+        log("socket error on", url, e);
+        setState("err", "Connect failed (:" + port + ")", "Check Console or click Reconnect");
+      };
+
+      currentWs.onclose = (ev) => {
+        if (ws !== currentWs) return;
+        ws = null;
+        log("closed", url, "code=", ev.code, "reason=", ev.reason);
+        setState("err", "Disconnected (code " + ev.code + ")", "Retrying local Hub...");
+        scheduleReconnect("close " + ev.code);
+      };
+    }
+
+    window.onmessage = (event) => {
+      const msg = event.data && event.data.pluginMessage;
+      if (!msg) return;
+      if (msg.type === "hello") {
+        helloPayload = msg;
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(helloPayload));
+          setState("ok", "Connected", helloPayload.file_name);
+        }
+      } else if (msg.type === "rpc-response") {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(msg.payload));
+        }
+      }
+    };
+
+    btnEl.addEventListener("click", () => {
+      clickCount++;
+      attempt = 0;
+      portIndex = 0;
+      log("manual reconnect #" + clickCount);
+      connect();
+    });
+
+    parent.postMessage({ pluginMessage: { type: "ui-ready" } }, "*");
+    connect();
+  </script>
+</body>
+</html>

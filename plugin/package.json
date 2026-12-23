@@ -1,0 +1,17 @@
+{
+  "name": "figma-mcp-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local WebSocket bridge plugin for figma-mcp",
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit && esbuild src/code.ts --bundle --format=iife --target=es2017 --outfile=dist/code.js && node -e \"import('fs').then(fs=>{fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('ui.html','dist/ui.html');})\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.7.0"
+  }
+}
