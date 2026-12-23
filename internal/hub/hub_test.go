@@ -13,9 +13,9 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/xie/figma-mcp/internal/config"
-	"github.com/xie/figma-mcp/internal/hub"
-	"github.com/xie/figma-mcp/internal/protocol"
+	"github.com/Cospk/figma-mcp/internal/config"
+	"github.com/Cospk/figma-mcp/internal/hub"
+	"github.com/Cospk/figma-mcp/internal/protocol"
 )
 
 func testConfig(t *testing.T, portStart, portEnd int) config.Config {

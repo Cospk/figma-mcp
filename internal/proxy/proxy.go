@@ -11,8 +11,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/xie/figma-mcp/internal/config"
-	"github.com/xie/figma-mcp/internal/protocol"
+	"github.com/Cospk/figma-mcp/internal/config"
+	"github.com/Cospk/figma-mcp/internal/protocol"
 )
 
 type Client struct {

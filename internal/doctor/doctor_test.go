@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xie/figma-mcp/internal/config"
-	"github.com/xie/figma-mcp/internal/doctor"
+	"github.com/Cospk/figma-mcp/internal/config"
+	"github.com/Cospk/figma-mcp/internal/doctor"
 )
 
 func TestDoctorReportWhenHubOffline(t *testing.T) {

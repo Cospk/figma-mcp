@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/xie/figma-mcp/internal/config"
-	"github.com/xie/figma-mcp/internal/hub"
-	"github.com/xie/figma-mcp/internal/protocol"
-	"github.com/xie/figma-mcp/internal/proxy"
+	"github.com/Cospk/figma-mcp/internal/config"
+	"github.com/Cospk/figma-mcp/internal/hub"
+	"github.com/Cospk/figma-mcp/internal/protocol"
+	"github.com/Cospk/figma-mcp/internal/proxy"
 )
 
 func TestClientCallsRunningHubOverUnixSocket(t *testing.T) {

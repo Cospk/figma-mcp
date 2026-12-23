@@ -16,8 +16,8 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/xie/figma-mcp/internal/config"
-	"github.com/xie/figma-mcp/internal/protocol"
+	"github.com/Cospk/figma-mcp/internal/config"
+	"github.com/Cospk/figma-mcp/internal/protocol"
 )
 
 var upgrader = websocket.Upgrader{

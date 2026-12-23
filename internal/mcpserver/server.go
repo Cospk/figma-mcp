@@ -14,8 +14,8 @@ import (
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
-	"github.com/xie/figma-mcp/internal/config"
-	"github.com/xie/figma-mcp/internal/protocol"
+	"github.com/Cospk/figma-mcp/internal/config"
+	"github.com/Cospk/figma-mcp/internal/protocol"
 )
 
 type Caller interface {

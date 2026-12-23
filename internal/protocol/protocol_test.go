@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/xie/figma-mcp/internal/protocol"
+	"github.com/Cospk/figma-mcp/internal/protocol"
 )
 
 func TestEnvelopeRoundTrip(t *testing.T) {

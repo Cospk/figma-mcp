@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/xie/figma-mcp/internal/config"
+	"github.com/Cospk/figma-mcp/internal/config"
 )
 
 func TestDefaultConfigPathsAndPorts(t *testing.T) {

@@ -1,4 +1,4 @@
-module github.com/xie/figma-mcp
+module github.com/Cospk/figma-mcp
 
 go 1.26
 

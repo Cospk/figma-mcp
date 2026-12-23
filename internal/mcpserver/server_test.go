@@ -9,9 +9,9 @@ import (
 	"testing"
 
 	"github.com/mark3labs/mcp-go/mcp"
-	"github.com/xie/figma-mcp/internal/config"
-	"github.com/xie/figma-mcp/internal/mcpserver"
-	"github.com/xie/figma-mcp/internal/protocol"
+	"github.com/Cospk/figma-mcp/internal/config"
+	"github.com/Cospk/figma-mcp/internal/mcpserver"
+	"github.com/Cospk/figma-mcp/internal/protocol"
 )
 
 type fakeCaller struct {
