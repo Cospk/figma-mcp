@@ -451,3 +451,29 @@ func TestRevisionOptimisticLockLifecycle(t *testing.T) {
 	}
 }
 
+func TestDispatchWaitsBrieflyForReconnectingPlugin(t *testing.T) {
+	cfg := testConfig(t, 29520, 29529)
+	cfg.ReconnectWait = 500 * time.Millisecond
+	h, stop := startTestHub(t, cfg)
+	defer stop()
+
+	// Connect mock plugin 120ms after Dispatch begins.
+	go func() {
+		time.Sleep(120 * time.Millisecond)
+		conn := connectMockPlugin(t, h.WSPort(), "file_reconn", "Reconn App", "Main", protocol.Version, func(req protocol.Request) protocol.Response {
+			return protocol.NewOKResponse(req.ID, json.RawMessage(`{"recovered":true}`))
+		})
+		t.Cleanup(func() { _ = conn.Close() })
+	}()
+
+	resp := h.Dispatch(context.Background(), protocol.Request{
+		ID:              "wait_1",
+		ProtocolVersion: protocol.Version,
+		Op:              "get_context",
+		TimeoutMs:       2000,
+	})
+	if !resp.OK || string(resp.Data) != `{"recovered":true}` {
+		t.Fatalf("expected dispatch to recover after brief reconnect, got %+v", resp)
+	}
+}
+

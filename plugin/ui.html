@@ -25,12 +25,13 @@
   <script>
     const PORT_START = 19450;
     const PORT_END = 19459;
-    const BACKOFF_MS = [500, 1000, 2000, 5000];
+    const BACKOFF_MS = [200, 500, 1000, 1500];
 
     let ws = null;
     let helloPayload = null;
     let attempt = 0;
     let portIndex = 0;
+    let lastConnectedPort = null;
     let retryTimer = null;
     let clickCount = 0;
 
@@ -52,8 +53,13 @@
     function scheduleReconnect(reason) {
       if (retryTimer) clearTimeout(retryTimer);
       const delay = BACKOFF_MS[Math.min(attempt, BACKOFF_MS.length - 1)];
+      if (attempt === 0 && lastConnectedPort !== null) {
+        // Retry the previously working port first before scanning the full range.
+        portIndex = lastConnectedPort - PORT_START;
+      } else {
+        portIndex = (portIndex + 1) % (PORT_END - PORT_START + 1);
+      }
       attempt++;
-      portIndex = (portIndex + 1) % (PORT_END - PORT_START + 1);
       log("retry in", delay, "ms; next port:", PORT_START + portIndex, "reason:", reason);
       retryTimer = setTimeout(connect, delay);
     }
@@ -92,6 +98,7 @@
       currentWs.onopen = () => {
         if (ws !== currentWs) return;
         attempt = 0;
+        lastConnectedPort = port;
         log("connected to", url);
         setState("ok", "Connected (:" + port + ")", helloPayload ? helloPayload.file_name : "Ready");
         if (helloPayload) {

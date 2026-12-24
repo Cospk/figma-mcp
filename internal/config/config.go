@@ -24,6 +24,7 @@ type Config struct {
 	IdleTimeout       time.Duration
 	HeartbeatInterval time.Duration
 	DefaultTimeout    time.Duration
+	ReconnectWait     time.Duration
 }
 
 func Default() Config {
@@ -52,5 +53,6 @@ func ForBaseDir(baseDir string) Config {
 		IdleTimeout:       10 * time.Minute,
 		HeartbeatInterval: 10 * time.Second,
 		DefaultTimeout:    15 * time.Second,
+		ReconnectWait:     2 * time.Second,
 	}
 }

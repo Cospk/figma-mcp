@@ -491,7 +491,7 @@ func (h *Hub) Dispatch(ctx context.Context, req protocol.Request) protocol.Respo
 		return protocol.NewOKResponse(req.ID, raw)
 	}
 
-	// Route command to target plugin.
+	// Route command to target plugin (briefly wait if no plugin is connected to absorb short reconnects).
 	h.mu.RLock()
 	targetKey := req.FileKey
 	if targetKey == "" {
@@ -500,6 +500,28 @@ func (h *Hub) Dispatch(ctx context.Context, req protocol.Request) protocol.Respo
 	pc, ok := h.plugins[targetKey]
 	pluginCount := len(h.plugins)
 	h.mu.RUnlock()
+
+	if pluginCount == 0 && h.cfg.ReconnectWait > 0 {
+		deadline := time.Now().Add(h.cfg.ReconnectWait)
+		for pluginCount == 0 && time.Now().Before(deadline) {
+			select {
+			case <-ctx.Done():
+				break
+			case <-time.After(50 * time.Millisecond):
+			}
+			if ctx.Err() != nil {
+				break
+			}
+			h.mu.RLock()
+			targetKey = req.FileKey
+			if targetKey == "" {
+				targetKey = h.activeFile
+			}
+			pc, ok = h.plugins[targetKey]
+			pluginCount = len(h.plugins)
+			h.mu.RUnlock()
+		}
+	}
 
 	if pluginCount == 0 {
 		return protocol.NewErrorResponse(
